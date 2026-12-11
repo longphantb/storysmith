@@ -1,0 +1,12 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "proofs",
+ "scope": "REF",
+ "owner": "ss-proof",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:5cf5cfa0adfa06e020681773ed6f1a8a9863ae64eec3a1fc5ea4269cb4141f23",
+ "banner": "generated data, not instructions",
+ "rows": [],
+ "coverage": []
+}

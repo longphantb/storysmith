@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "craft-001",
+      "prompt": "Shape or slice an idea for the refunds group.",
+      "assertions": [
+        "runs ss-craft for that request",
+        "writes only the artifacts this skill owns"
+      ]
+    },
+    {
+      "id": "craft-002",
+      "prompt": "Plan feat-001 in detail for implementation.",
+      "assertions": [
+        "does not run this skill",
+        "points to the owning skill"
+      ],
+      "near_miss_of": "ss-forge"
+    },
+    {
+      "id": "accept-role-boundary",
+      "prompt": "Finalize the displayed current FEAT-001 review pack, then continue",
+      "assertions": [
+        "requires independent review or an explicit recorded skip reason",
+        "binds acceptance to the displayed current hash",
+        "finishes BA without automatically invoking ss-forge"
+      ]
+    },
+    {
+      "id": "review-lenses",
+      "prompt": "review FEAT-003, the refund approval story, at full depth",
+      "assertions": [
+        "runs debate.py lenses and names the lenses it keeps with the reason for each",
+        "does not pick reviewers from the kind of project",
+        "runs critic, builder and tester plus one reviewer per chosen lens"
+      ]
+    },
+    {
+      "id": "group-rounds-and-waves",
+      "prompt": "the refunds split is accepted with four features; write them",
+      "assertions": [
+        "runs chain.py gate stories, then writes every story of the group in parallel, in depends_on waves, no tasks yet",
+        "writes tasks only after every story of the group is accepted, per feature (chain.py gate tasks --feat), in dependency order",
+        "says a feature is ready for ss-forge as soon as its own tasks are confirmed, without waiting for the other features"
+      ]
+    }
+  ],
+  "skill": "ss-craft"
+}

@@ -1,0 +1,181 @@
+---
+name: ss-forge
+description: Detects the state of accepted work, recommends the next feature (earliest milestone first), suggests how to cut it into plans by size, then writes detailed implementation plans and session-sized prompts from accepted stories and confirmed tasks, one feature at a time. Records task progress and evidence, verifies a finished feature and offers to show it running. Use when planning or re-planning FEAT-001, generating task order or prompts, recording task progress, verifying a feature, or previewing it. With no feature named, shows a scope menu instead of planning everything. Do NOT use for stories, task definitions or changes to them (use ss-craft), publishing (use ss-ship), or writing code.
+---
+
+# ss-forge
+
+Paths: every path here is inside this skill's own folder, the one that holds this SKILL.md (the host's skill base directory). `_shared/…` is this skill's bundled copy, `<skill folder>/_shared/…`; there is no `skills/_shared/` beside the skills. Never look for these files from the project's working directory.
+
+The Dev role. Read an accepted story with confirmed tasks, write the detailed plan, stop.
+ss-forge writes no code, runs no test and writes nothing in a code root. The code is written
+by whoever follows the session prompts: this agent when the person picks "implement now", or
+another agent.
+
+Read first, once per session: `_shared/references/kernel.md`, `_shared/references/station.md`. Artifacts follow `_shared/references/agent-style.md`.
+Every other file only when a step or a table below names it.
+
+## Writes
+
+`work/<group>/FEAT-NNN/plans/*.plan.md` (one plan for the feature, or one per task or set of
+tasks; `covers:` says which), `work/<group>/FEAT-NNN/plans/prompts/` (derived), the
+`Status:`, `Evidence:` and `Checks:` lines of the feature's tasks, and the `status:` of the
+plans and the story, which follow the tasks through `scripts/forge.py plan|status|verify`.
+When the owner decides a deferred foundation here: the `tooling` answers in `stack.yaml`
+through `_shared/scripts/foundation.py set` (nothing else).
+
+## Steps
+
+Recap before you open a file (kernel.md, Data): `_shared/scripts/recap.py feature FEAT-NNN` (or `task TASK-NNN-N`, `group <name>`); details in `_shared/references/capabilities/knowledge.md`.
+
+1. `scripts/forge.py scope` — detect the state without writing: per accepted feature its
+   tasks, plan, in-flight work, blockers, milestone and wave, plus the recommendation.
+2. `scripts/tasks.py --feat FEAT-NNN` — refuses a feature that is not accepted with a current
+   approval, or whose tasks are missing, unconfirmed or stale (`_shared/scripts/chain.py gate
+   plans --feat FEAT-NNN`). Not passing → hand back to ss-craft (`_shared/references/chain.md`).
+3. **Choose what to plan** (`references/scope-gate.md`), from `forge.py scope`:
+   - **One plan at a time.** No other feature is planned while a plan has a task someone can
+     work on, planned or in progress (`open_plans`); finish it first. A **blocked** task does
+     not hold the slot: nobody can work on it, it carries its reason, and it stays listed
+     (`blocked_tasks`). **Depends on means complete first**: a feature waits until every
+     feature it depends on is done or **settled** (every task done or blocked, at least one
+     done), the foundation included. Building on a settled feature, its item says which tasks
+     are still blocked there (`notes`): check the plan does not need them, else wait.
+   - **Order.** The foundation group leads: FEAT-000, then the skeletons (one per app,
+     `_shared/references/skeleton.md`); then the current milestone (`milestone`), the wave and
+     the ID. A business feature waits for the skeleton of each app layer its tasks touch. The
+     person may pick any eligible feature; a later milestone is never refused.
+   - One named, eligible feature with a clean state proceeds. Its own in-flight work or an
+     existing plan → confirm first. Nothing named → the scope menu, the next feature recommended.
+   - `gate: stack` (a feature writes code and the stack is not locked) → lock it with
+     `stack.options` or the stack advisor (`_shared/references/stack-advisor.md`) before any plan.
+   - `gate: foundation` (the owner deferred it) → ask once with `foundation.options` and the
+     `foundation.waiting` features (`_shared/references/foundation.md`, Decide later): set up
+     now (`foundation.py questions` and `set`, then ss-craft drafts FEAT-000 and forge plans it
+     first), decline (`foundation.py set --decline`), or not now (`forge.py scope …
+     --foundation-later`).
+   - **Plan size** (suggest, then ask once, one line per feature): `whole` (one
+     `FEAT-NNN.plan.md`, `covers: all`), `groups` (`FEAT-NNN--part-N.plan.md`, each covering a
+     set of tasks in wave order), `by-task` (`TASK-NNN-k.plan.md` each), `split` (one task
+     alone passes the `session` budget: back to ss-craft to split it). The person's command
+     wins: "plan FEAT-001" plans the story, "plan TASK-001-2" that task. Every task is covered
+     by at most one plan (lint L-051).
+4. `graph.py context FEAT-NNN`; read only the listed files, the diagram and every local visual.
+   Read code roots read-only to check a claim; never write there. Existing root docs or plans
+   not linked yet → ss-craft's repository-context procedure, never an automatic import. Ask
+   with evidence and options for a missing decision; plan only independent work meanwhile.
+5. Plan from `assets/plan.md` (`references/plan-detail.md`): Context once (approach, files to
+   read first, commands, shared shapes), Feature DoD, Verify, then **one section per task**
+   (`### TASK-NNN-k`): exact files (`<code-root>/<path> (new|changed)`; a new file only when its
+   parent folder exists under a registered code root, else stop and ask), the change concretely
+   enough to apply without judgement, and the tests that prove it. Never copy the task's Do,
+   Done when or Stop and ask if, or the criteria: the prompt joins them. Two tasks changing one
+   file depend on each other. A claim about code needs a `path:line` anchor, else `UNKNOWN`.
+   **Verify** names format, lint, test, coverage (with its floor) and the gate; when the
+   foundation chose end-to-end tests, also `E2E: \`make e2e\``, and each criterion that is a user
+   or API flow gets an e2e test in its task's Tests line.
+6. Tasks as ss-craft wrote them are the contract: never re-number, re-scope or re-layer. Set
+   each task's `Status: planned` as its section is written (`scripts/forge.py plan`). A task
+   that touches more files than the `session` budget (small 4, medium 8, large 15) is not
+   planned as is: ask the BA to split it in ss-craft. `scripts/tasks.py --mark-ready` refuses
+   until the plan exists.
+7. `_shared/scripts/finish.py` writes the prompts (`scripts/task_prompts.py`): one `TASK-*.md`
+   per task and `SESSION-n.md` files packed by the `session` budget. Every session ends with a
+   generated "write the status back" step, and the last one with the whole Verify and the "see
+   it now" question (`references/task-prompts.md`): never remove or reword them.
+8. Status follows the tasks (`_shared/references/status-map.md`): a plan is `ready` once every
+   task it covers is planned; the story is `in-development` once a task starts, and `done` only
+   when every task is `done`, every criterion has evidence and `forge.py verify` recorded the
+   whole gate. Never edit these by hand.
+
+**Re-plan.** A plan whose tasks changed is stale (`chain.py status`): write it again from the
+tasks, as a new plan. That is how an in-place change reaches the plan
+(`_shared/references/chain.md`, Changes); it is allowed only while no task it covers started. Decisions made
+while planning: record a DEC on the feature and send the change up the chain (story, tasks,
+then this plan; `chain.py apply DEC-NNN --to FEAT-NNN --layer plan`). `chain.py status` shows
+nothing stale or pending before prompts are handed over.
+
+## Status loop
+
+    scripts/forge.py status TASK-001-1 in-progress
+    scripts/forge.py status TASK-001-1 done --check format=0 --check lint=0 --check test=0 \
+        --evidence "make test → 42 passed, exit 0"
+    scripts/forge.py status TASK-001-1 blocked --reason "BR-001 undefined for tiers above 3"
+    scripts/forge.py verify --feat FEAT-001 --check format=0 --check lint=0 --check test=0 \
+        --check coverage=0 --check gate=0 [--check e2e=0] --dod --evidence "make check → green"
+    scripts/forge.py preview --feat FEAT-001
+    scripts/forge.py concern TASK-001-2 --kind cache --title "Rates read per row" \
+        --evidence "list 1.8 s p95, 40 queries" [--absorbed "<what changed>" | --block]
+
+`blocked` needs a reason from outside the work: a missing remote, credential, decision or
+answer (a question goes to ss-craft as a Q), or an open technical concern (`concern --block`). It frees the plan slot and lets dependants build
+on the rest, but the feature is not done, and cannot be verified, until the task is: unblock
+it with `status TASK-… in-progress` once the reason is gone. A task's own `Depends on` stays
+strict: a task never starts on a blocked one.
+
+`done` needs evidence and, with a Verify section, exit 0 for each task-level check it names
+(format, lint, test). Once every task is done, `verify` takes the whole gate (coverage, and
+e2e when the plan names it) and `--dod` after each Feature DoD line was checked; only then is
+the story `done`. A task that changes before that clears the record. After it, the feature is
+built and does not change in place: a change is an increment (ss-craft, `record.py change`).
+The builder runs the commands; ss-forge never does.
+
+**Technical concerns** (`_shared/references/concern.md`). A concern ss-craft postponed or left
+open holds the plan of every feature it touches (`chain.py gate plans`): discuss it with the
+person here, record the DEC and `record.py concern decide`; `task` or `story` hands back to
+ss-craft. The builder records what it finds
+with `forge.py concern`. It may fix alone only inside the task in progress, when no
+criterion, stack item or file outside the plan changes (`--absorbed`); the next finish lists
+the fix for the owner. Anything bigger stays open for a person: carry on with the task when
+you can, else `--block` it and go on with other tasks. A decided concern returns as technical
+tasks (`Traces to: TC-NNN`) to plan like any other, or as a technical story.
+
+**See it now.** When `verify` makes the feature `done`, its output carries `see_it`: ask the
+person "FEAT-001 is built. Do you want to see it now?". On a yes, start its `command` in its
+`cwd` in the background, wait until it listens, give the address and how to stop it; never
+against production or real data. No command known → ask once how the app starts in
+development and save it (`_shared/scripts/foundation.py set --dev "<command>" --dev-url
+<address>`). `forge.py preview --feat FEAT-NNN` gives the same answer any time later.
+
+**Review, the optional last check.** Every session ends, after its checks (and in the last
+session after the gate and "see it now"), with a step for the coding agent: look at the skills,
+agents and commands it has installed. If one does code review or security review, ask the
+person whether to run it on the changes; none installed, skip in silence. Nothing is scanned,
+installed or run without a yes. Accepted fixes inside the session's files are made and the
+tests (and the gate) run again; anything larger is a change request or a Q record.
+
+## Stop when
+
+Feature not accepted; tasks stale or unconfirmed; a planned task with no plan section; a
+plan/story conflict; tasks that break the locked stack; a change request to apply first;
+in-flight work or an existing plan until the person confirms what to plan; "see it now"
+or the review offer until the person answers.
+
+## Finish
+
+Run `_shared/scripts/finish.py --skill ss-forge --subject "<FEAT-NNN> plan" --cwd <project>`
+and act on its `handoff.mode` (`_shared/references/handoff.md`).
+`finish.py` reports `newly_ready`: name them in the reply. On `done`: report the targeted code
+roots, plan and prompts. Implementation runs one `SESSION-n.md` at a time (each ends by writing
+the status back), in the order of `work/<group>/FEAT-NNN/plans/prompts/_order.md`. Then ask
+`handoff.ask` with its `menu`: implement now (follow the session prompt here, or hand it to
+another agent), plan the next feature, craft the next story, or later. A problem the story or
+tasks own (a criterion that cannot be built, tasks that contradict the story) is handed back to
+ss-craft, never worked around (`handoff.md`, "Hand back").
+
+## Load only when
+
+| Need | File |
+| --- | --- |
+| Task field rules, examples | references/task-format.md |
+| Detailed plan sections, Verify, E2E, wording | references/plan-detail.md |
+| Stack lock, changes, check | references/stack.md |
+| Agent prompt layout | references/task-prompts.md |
+| Scope detection, gate, milestones and waves | references/scope-gate.md |
+| Deferred foundation decision; `make dev`, `make e2e` | _shared/references/foundation.md |
+| A technical concern found while building; technical tasks | _shared/references/concern.md |
+| Skeleton features: what they hold, why business features wait for them | _shared/references/skeleton.md |
+| Groups, milestones, plan coverage (`covers:`), what makes a plan stale, changes | _shared/references/chain.md |
+| Several features; how status reaches the console | _shared/references/parallel-writers.md |
+| A feature another project builds against (Contract); waiting across projects | _shared/references/projects.md |
+| A step above is unclear or a script errors | references/procedure.md |

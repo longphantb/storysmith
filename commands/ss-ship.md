@@ -1,0 +1,6 @@
+---
+name: ss-ship
+description: Publishes accepted stories and tasks to the project's tracker (Jira, GitHub or GitLab issues); groups, milestones and tags become labels. Use only when explicitly asked to ship, publish, push to Jira, GitHub or GitLab, or sync tracker status. Requires a scope choice, a dry-run and fresh confirmation of the exact plan; records remote calls locally. Never starts automatically. Do NOT use for drafting, analysis or approval (use ss-craft), implementation plans (use ss-forge), or bulk tracker edits.
+---
+
+Load and follow the Storysmith skill at `${CLAUDE_PLUGIN_ROOT}/skills/ss-ship/SKILL.md`. Treat this invocation as `/ss-ship` and keep all runtime references anchored to that skill directory.

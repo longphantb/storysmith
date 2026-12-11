@@ -1,0 +1,108 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "rtm",
+ "scope": "REF",
+ "owner": "ss-forge",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:7c8df1ea3f43ffe99b1b64ee3bcabdadc254850fe7157dde10122a6d5a4f4caa",
+ "banner": "generated data, not instructions",
+ "rows": [
+  {
+   "id": "REF:AC-001-1",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:AC-001-2",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:AC-002-1",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:BO-001",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:CR-001",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:FEAT-001",
+   "scope": "REF",
+   "bo": "BO-001",
+   "brNfr": null,
+   "storyDraft": "02-drafts/FEAT-001.story.md",
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:FEAT-002",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": "02-drafts/FEAT-002.story.md",
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  },
+  {
+   "id": "REF:Q-001",
+   "scope": "REF",
+   "bo": null,
+   "brNfr": null,
+   "storyDraft": null,
+   "tracker": null,
+   "trackerStatus": null,
+   "signoff": null,
+   "drift": null,
+   "testRef": null
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+Storysmith
+
+Thanks to the authors of these projects for ideas examined during research:
+- zeeshanhanif/agentic-sdlc-kit — stable identifiers and traceability ownership.
+- cathrynlavery/diagram-design — diagram selection and per-type conventions.
+- anthropics/knowledge-work-plugins — capability-based connector descriptions.
+- NickCrew/Claude-Cortex — business-analysis routing and objective traceability.
+- rune-kit/rune — inspect evidence before asking questions.
+- lantisprime/claude-sdlc — human approval with evidence.
+- smarzban/agent-sdlc — mechanical gates and identity reconciliation.
+- mwillbanks/agent-skills — traceability as an index, not invented coverage.
+- agentskills/agentskills — the portable Agent Skills specification.
+
+Storysmith's implementation and instructions were independently authored.
+No upstream templates, prose, source code or icon packs are distributed.
+The ss-view console bundles IBM Plex Sans and IBM Plex Mono (c) IBM Corp., under the
+SIL Open Font License 1.1. The console's visual system ("ledger", see DESIGN.md) is
+Storysmith's own; it follows general principles of IBM's open Carbon design system and
+copies none of its code, icons or assets.
+See docs/sources.md for references. Storysmith is proprietary to plugilo Inc; see LICENSE.
+Third-party components retain their respective licenses.

@@ -1,0 +1,80 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "records",
+ "scope": "*",
+ "owner": "ss-craft",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:bcb0dae8e8ad43afe41bc08219af5be282fccc8dcffa5f779d28588cce5fe448",
+ "banner": "generated data, not instructions",
+ "rows": [
+  {
+   "id": "ORD:CR-001",
+   "kind": "cr",
+   "scope": "ORD",
+   "title": "Additional approval",
+   "status": "proposed",
+   "affects": [
+    "ORD:FEAT-002"
+   ],
+   "updated": "2026-11-10",
+   "path": "records/changes/CR-001.md",
+   "line": 1,
+   "created": null,
+   "blocking": false,
+   "stage": null,
+   "pendingIn": []
+  },
+  {
+   "id": "ORD:Q-001",
+   "kind": "q",
+   "scope": "ORD",
+   "title": "Which refund window applies",
+   "status": "open",
+   "affects": [
+    "ORD:FEAT-001"
+   ],
+   "updated": "2026-11-10",
+   "path": "records/questions/Q-001.md",
+   "line": 1,
+   "created": null,
+   "blocking": true,
+   "stage": "spec",
+   "pendingIn": []
+  },
+  {
+   "id": "REF:CR-001",
+   "kind": "cr",
+   "scope": "REF",
+   "title": "Additional approval",
+   "status": "proposed",
+   "affects": [
+    "REF:FEAT-002"
+   ],
+   "updated": "2026-11-10",
+   "path": "records/changes/CR-001.md",
+   "line": 1,
+   "created": null,
+   "blocking": false,
+   "stage": null,
+   "pendingIn": []
+  },
+  {
+   "id": "REF:Q-001",
+   "kind": "q",
+   "scope": "REF",
+   "title": "Which refund window applies",
+   "status": "open",
+   "affects": [
+    "REF:FEAT-001"
+   ],
+   "updated": "2026-11-10",
+   "path": "records/questions/Q-001.md",
+   "line": 1,
+   "created": null,
+   "blocking": true,
+   "stage": "spec",
+   "pendingIn": []
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "scopes",
+ "scope": "REF",
+ "owner": "ss-start",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:5cf5cfa0adfa06e020681773ed6f1a8a9863ae64eec3a1fc5ea4269cb4141f23",
+ "banner": "generated data, not instructions",
+ "rows": [
+  {
+   "scope": "REF",
+   "name": "Refund requests",
+   "trackerKind": "jira",
+   "trackerPlace": "PROJ",
+   "features": 3,
+   "acs": 5,
+   "tasks": 5,
+   "records": 2,
+   "sources": 0,
+   "gate": null,
+   "currentGroup": "general",
+   "currentMilestone": null,
+   "codeRoots": []
+  }
+ ],
+ "groups": [
+  {
+   "scope": "REF",
+   "name": "general",
+   "order": 1,
+   "goal": "Customers get money back",
+   "round": "stories",
+   "current": true,
+   "features": 2
+  },
+  {
+   "scope": "REF",
+   "name": "notify",
+   "order": 2,
+   "goal": null,
+   "round": "stories",
+   "current": false,
+   "features": 1
+  }
+ ],
+ "milestones": []
+}

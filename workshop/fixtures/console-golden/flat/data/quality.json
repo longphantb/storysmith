@@ -1,0 +1,24 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "quality",
+ "scope": "REF",
+ "owner": "ss-craft",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:7c8df1ea3f43ffe99b1b64ee3bcabdadc254850fe7157dde10122a6d5a4f4caa",
+ "banner": "generated data, not instructions",
+ "gates": [],
+ "results": [
+  {
+   "scope": "REF",
+   "id": "REF:FEAT-001",
+   "result": "review: pass"
+  },
+  {
+   "scope": "REF",
+   "id": "REF:FEAT-002",
+   "result": "review: fail L-005"
+  }
+ ],
+ "findings": []
+}

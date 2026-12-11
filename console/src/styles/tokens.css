@@ -1,0 +1,222 @@
+/* Storysmith console tokens: "ledger".
+   A flat, square, information-dense workspace in the spirit of IBM Carbon: grey layers that
+   separate by tone and hairlines rather than shadow, one interactive colour, IBM Plex type,
+   2px corners, 32px rows and 110ms functional motion. Status is always shape + word, never
+   colour alone. */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* 8px grid with a 2px hairline step. */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Fixed type steps (no fluid scaling): 12 / 13 / 14 / 16 / 18 / 20 / 28 / 36. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
+  --text-figure: 2.25rem;
+
+  /* Square by default. Only status dots and avatars are round. */
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+  --radius-tag: 2px;
+  --glass-blur: 0px;
+  --glass-sat: 1;
+  /* Depth comes from layer tone and a 1px rule. The only shadows are for things that float. */
+  --shadow-soft: none;
+  --shadow-lift: 0 0 0 1px var(--rule-strong);
+  --shadow-float: none;
+  --shadow-float-up: 0 0 0 1px var(--rule-strong);
+
+  --control-h: 2rem;
+  --row-h: 2rem;
+  --topbar-h: 3rem;
+  --sidebar-w: 16rem;
+  --detail-w: 26rem;
+  --rail-w: 3rem;
+  --page-max: 100rem;
+  --frame-gap: 0px;
+  --gutter: var(--space-lg);
+  --section: var(--space-lg);
+  --grid-gap: 1px;
+  --card-pad: var(--space-md);
+
+  --dur-micro: 70ms;
+  --dur-short: 110ms;
+  --ease-out: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-popover: 300;
+  --z-modal: 400;
+
+  --accent-cobalt: #2a5bd7;
+  --accent-teal: #00727a;
+  --accent-green: #1f7a3a;
+  --accent-magenta: #b0256f;
+  --accent-violet: #6d3fd1;
+  --accent-orange: #b4500c;
+  --accent-red: #c4202b;
+  --accent-slate: #3d4752;
+  --ink-light: #15181c;
+  --paper-light: #ffffff;
+}
+
+@media (max-width: 1023px) {
+  :root { --gutter: var(--space-md); }
+}
+[data-density="compact"] {
+  --control-h: 2rem;
+  --row-h: 2rem;
+  --card-pad: var(--space-sm);
+  --section: var(--space-md);
+}
+@media (pointer: coarse), (max-width: 640px) {
+  :root {
+    --control-h: 2.75rem;
+    --row-h: 2.75rem;
+    --gutter: var(--space-md);
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+  }
+}
+
+/* Light: white page, grey layers, near-black ink. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: #ffffff;
+  --color-paper-2: #f3f4f6;
+  --color-paper-3: #e7e9ec;
+  --color-ink: #15181c;
+  --color-ink-2: #3a4048;
+  --color-muted: #5b636d;
+  --color-rule: #dde0e4;
+  --color-rule-strong: #b9bec5;
+  --color-field: #8a929c;
+  --color-ok: #1b7a37;
+  --color-warn: #8a5a00;
+  --color-danger: #c4202b;
+  --color-on-danger: #ffffff;
+  --color-scrim: rgb(21 24 28 / 0.45);
+  --shadow-pop: 0 2px 6px rgb(21 24 28 / 0.18);
+  --color-spine: #f3f4f6;
+  --color-spine-hover: #e7e9ec;
+  --color-spine-active: #dde0e4;
+  --color-spine-line: #dde0e4;
+  --color-on-spine: #15181c;
+  --color-spine-muted: #5b636d;
+  --color-spine-faint: #737b85;
+  --shade: var(--ink-light);
+  --accent: var(--accent-base);
+  --on-accent: var(--on-accent-base, var(--paper-light));
+  --color-focus: var(--accent-base);
+  --link: var(--accent-base);
+  --pc-0: #2a5bd7; --pc-1: #1f7a3a; --pc-2: #b4500c;
+  --pc-3: #b0256f; --pc-4: #00727a; --pc-5: #6d3fd1;
+}
+/* Dark: graphite base, lighter layers for elevation (no shadow), lifted accents. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #15181c;
+  --color-paper-2: #1f2328;
+  --color-paper-3: #2a2f35;
+  --color-ink: #f2f4f6;
+  --color-ink-2: #c9ced4;
+  --color-muted: #9aa2ac;
+  --color-rule: #30363d;
+  --color-rule-strong: #4a525c;
+  --color-field: #6e7781;
+  --color-ok: #4cc06b;
+  --color-warn: #e8b13c;
+  --color-danger: #ff6b6b;
+  --color-on-danger: #15181c;
+  --color-scrim: rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 0 0 1px var(--rule-strong);
+  --color-spine: #1b1f24;
+  --color-spine-hover: #2a2f35;
+  --color-spine-active: #343a41;
+  --color-spine-line: #30363d;
+  --color-on-spine: #f2f4f6;
+  --color-spine-muted: #9aa2ac;
+  --color-spine-faint: #838b95;
+  --shade: #ffffff;
+  --accent: color-mix(in srgb, var(--accent-base) 62%, #ffffff);
+  --on-accent: #15181c;
+  --color-focus: var(--accent);
+  --link: var(--accent);
+  --pc-0: #7fa2ff; --pc-1: #5fcf82; --pc-2: #f29b5c;
+  --pc-3: #f07ab8; --pc-4: #4fc6cf; --pc-5: #a98bff;
+}
+:root,
+[data-accent="cobalt"] { --accent-base: var(--accent-cobalt); }
+[data-accent="teal"] { --accent-base: var(--accent-teal); }
+[data-accent="green"] { --accent-base: var(--accent-green); }
+[data-accent="magenta"] { --accent-base: var(--accent-magenta); }
+[data-accent="violet"] { --accent-base: var(--accent-violet); }
+[data-accent="orange"] { --accent-base: var(--accent-orange); }
+[data-accent="red"] { --accent-base: var(--accent-red); }
+[data-accent="slate"] { --accent-base: var(--accent-slate); }
+
+:root,
+[data-theme] {
+  --canvas: var(--color-paper);
+  --surface: var(--color-paper);
+  --layer: var(--color-paper-2);
+  --sunken: var(--color-paper-2);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink-2);
+  --muted: var(--color-muted);
+  --rule: var(--color-rule);
+  --rule-strong: var(--color-rule-strong);
+  --fill: color-mix(in srgb, var(--shade) 5%, transparent);
+  --fill-2: color-mix(in srgb, var(--shade) 9%, transparent);
+  --fill-3: color-mix(in srgb, var(--shade) 14%, transparent);
+  --hover: var(--color-paper-3);
+  --material: var(--color-paper);
+  --material-thick: var(--color-paper);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --accent-line: var(--accent);
+}
+
+/* Six project colours: a project wears one as a 3px edge beside its key. */
+.pc-0 { --pc: var(--pc-0); } .pc-1 { --pc: var(--pc-1); } .pc-2 { --pc: var(--pc-2); }
+.pc-3 { --pc: var(--pc-3); } .pc-4 { --pc: var(--pc-4); } .pc-5 { --pc: var(--pc-5); }

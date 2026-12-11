@@ -1,0 +1,111 @@
+# Layouts
+
+The **shape** of a workspace is one project or a program of several. Inside each project the
+folders are the same, and they follow the work: what came in, what was understood, what is
+being built, what was decided. There is one work model, story → tasks → plans, worked one
+group at a time (`_shared/references/chain.md`).
+
+The spec root is always the `.storysmith/` folder of the repository. It holds `project.yaml`
+(one project) or `workspace.yaml` (program). All spec paths are relative to it.
+
+| Shape | Manifest | Use when |
+| --- | --- | --- |
+| project | `.storysmith/project.yaml` with `code: "."` | One project in the repository. |
+| program | `.storysmith/workspace.yaml` + `projects/<SCOPE>/project.yaml` | Several projects share one spec root; each project may set its own `code` folder (e.g. `services/orders`). A one-project workspace becomes one with `workspace.py program --apply`, IDs unchanged; features of two projects link with `depends_on` or `needs_contract` (`_shared/references/projects.md`). |
+
+## One project
+
+    .storysmith/
+    ├─ INDEX.md          root board: the four stages in order, the groups, what to do next
+    ├─ GUIDE.md          how to read this folder
+    ├─ project.yaml      name, governance, groups in work order
+    ├─ stack.yaml        the locked stack
+    ├─ inputs/           stage 1 · what came in (never edited)
+    │  ├─ sources/       SRC-NNNN--slug.md snapshots, raw/ original bytes, imports/<batch>/
+    │  ├─ assets/        mockups, images, links the user gave
+    │  └─ snapshots/     remote snapshots (jira/, confluence/)
+    ├─ analysis/         stage 2 · what we understood
+    │  ├─ ideas/         IDEA-<slug>.md briefs
+    │  ├─ baseline/      the legacy register, as-is analyses
+    │  ├─ candidates/    worker files, assignment.tsv
+    │  └─ diagrams/      pictures that belong to no single feature
+    ├─ work/             stage 3 · what we build
+    │  └─ <group>/
+    │     └─ FEAT-001/
+    │        ├─ FEAT-001.story.md
+    │        ├─ FEAT-001.tasks.md
+    │        ├─ FEAT-001.card.md
+    │        ├─ plans/      FEAT-001.plan.md or one file per task or task group; prompts/ (derived)
+    │        ├─ review/     debate, pack, brief
+    │        └─ diagrams/   this feature's pictures; the story embeds `diagrams/<file>`
+    ├─ records/          stage 4 · what was decided
+    │  ├─ questions/     Q-NNN.md
+    │  ├─ decisions/     DEC-NNN.md
+    │  └─ changes/       CR-NNN.md, amendments
+    └─ .metadata/        machine truth; no board
+
+Nothing outside these folders is read as evidence; `graph build` and the quality gate report
+any other top-level folder (list extras in the manifest `ignore_folders`).
+
+| Folder | Owner |
+| --- | --- |
+| `inputs/` | ss-craft intake; the assets capability writes `assets/` |
+| `analysis/` | ss-craft |
+| `work/<group>/FEAT-NNN/` story, card, tasks, `review/`, `diagrams/` | ss-craft |
+| `work/<group>/FEAT-NNN/plans/` | ss-forge |
+| `records/` | `record.py`, ss-craft |
+| `.metadata/` | shared scripts. Tracked: registry, asset registry, write log, scan decisions, provenance, `READ-FIRST.md`. `generated/` and `run/` are git-ignored (`_shared/references/graph-model.md`) |
+
+A group is a folder under `work/` and a line under `groups:` in `project.yaml`; the list is the
+work order. The foundation is `work/foundation/FEAT-000/`, always first. A feature folder is
+found by its ID in any group, so ask `graph.py show <item>` for a path instead of building it
+by hand. `record.py regroup` moves a folder; nothing inside it changes.
+
+## Boards (INDEX.md)
+
+Every folder above `.metadata/` has an `INDEX.md`. It is generated on every `finish.py`, never
+edited, git-ignored, and always the same shape: six header lines, then one table row per child.
+
+    # work/refunds
+    Up: ../INDEX.md
+    Holds: the features of group refunds
+    Owner: ss-craft (stories, tasks), ss-forge (plans)
+    State: tasks round · 1/2 confirmed
+    Next: update tasks of FEAT-002
+
+| Board | Columns |
+| --- | --- |
+| root | the four stages, then each group: round, features done |
+| `inputs/*` | kind, hash, used by |
+| `analysis/*` | status, became |
+| `work/` | round, stories, tasks, built |
+| `work/<group>/` | wave, story, tasks, plans, built |
+| `work/<group>/FEAT-NNN/` | wave, layer, status, depends on, plan, evidence |
+| `…/plans/` | covers, fresh or stale, prompts written |
+| `…/review/` | result, hash reviewed |
+| `records/*` | status, affects, blocks |
+
+Tracing. Down: follow the links and `Next:` from the root board. Up: `Up:` on every board.
+Across: `used by` (source → idea, story), `became` (idea → features), `affects` and `blocks`
+(record → features). A wrong board is fixed by fixing the files it reads and running
+`graph.py build`, never by editing the board.
+
+## What git tracks
+
+Authored files and the truth flat in `.metadata/` are tracked. Generated files, run-time
+files, boards (`INDEX.md`), session prompts and the review pack and brief are git-ignored and written
+again on demand (`_shared/references/checkpoint.md`). The spec folder is either part of the
+code repository (`shared`) or its own local repository that the code repository does not see
+(`local`); `scripts/workspace.py repo get|set` shows and switches it.
+
+## Rules
+
+- Workspace setup may initialize Git according to its setup contract. Existing docs-only
+  workspaces need no Git for ordinary work or delegation; checkpoint reports no-repo.
+  Never initialize Git solely to enable workers or a checkpoint.
+- A program manifest wins over nested project files when resolving the root.
+- Link projects with qualified IDs such as `REF:FEAT-001`.
+- Never write outside `.storysmith/` unless asked. `workspace.py init` and `upgrade --apply`
+  never create or change a repository `AGENTS.md`. That file comes from the foundation story,
+  stands alone and does not name the kit. The document map is `.storysmith/GUIDE.md`.
+- `inputs/assets/` holds user-provided references; only the assets capability writes there.

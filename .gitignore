@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+dist/
+*.zip
+.DS_Store
+.idea/
+.claude/worktrees/
+console/node_modules/
+console/dist/
+console/.vite/
+console/coverage/
+# generated from kitlib/dataformat.py; packed into the ss-view skill, never committed
+console/contract/
+!skills/ss-view/assets/console.zip

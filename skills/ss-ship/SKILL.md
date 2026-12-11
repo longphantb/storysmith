@@ -1,0 +1,83 @@
+---
+name: ss-ship
+description: Publishes accepted stories and tasks to the project's tracker (Jira, GitHub or GitLab issues); groups, milestones and tags become labels. Use only when explicitly asked to ship, publish, push to Jira, GitHub or GitLab, or sync tracker status. Requires a scope choice, a dry-run and fresh confirmation of the exact plan; records remote calls locally. Never starts automatically. Do NOT use for drafting, analysis or approval (use ss-craft), implementation plans (use ss-forge), or bulk tracker edits.
+---
+
+# ss-ship
+
+Paths: every path here is inside this skill's own folder, the one that holds this SKILL.md (the host's skill base directory). `_shared/…` is this skill's bundled copy, `<skill folder>/_shared/…`; there is no `skills/_shared/` beside the skills. Never look for these files from the project's working directory.
+
+Publish to the project's tracker (Jira, GitHub or GitLab) behind a scope question, a dry-run
+and a fresh yes to that exact plan. Optional: no other skill runs it, and nothing is published
+unless the user asks now. How items land and look on each tracker:
+`_shared/references/tracker.md`.
+
+Read first, once per session: `_shared/references/kernel.md`, `_shared/references/station.md`. Artifacts follow `_shared/references/agent-style.md`.
+Every other file only when a step or a table below names it.
+
+## Writes
+
+The tracker, through a session tool (`tracker-write`) or, for GitHub and GitLab, the `gh` or
+`glab` CLI run by `scripts/tracker_apply.py` and `scripts/status_sync.py`; then the registry
+`Tracker key` and `State`, the RTM Tracker and drift columns, card status and the write log
+(`references/field-ownership.md`).
+
+## Steps
+
+Recap before you open a file (kernel.md, Data): `_shared/scripts/recap.py feature FEAT-NNN` (or `task TASK-NNN-N`, `group <name>`); details in `_shared/references/capabilities/knowledge.md`.
+
+1. **Detect.** `workspace.py tracker get` names the tracker. Say which session tool or CLI
+   will write (Jira, GitHub or GitLab MCP server; `gh`; `glab`), once. None, or the tracker not
+   set → Markdown is the delivery; offer setup (`workspace.py tracker set --kind ...`). A
+   stored preference is never permission.
+2. **Scope.** Require an explicit publish request and accepted items with a current approval;
+   then ask one question: story only · tasks only · story + tasks · nothing. Default: story only. Never assume every level.
+   Tasks need the story published first. There is no parent item above a story: its group,
+   milestone and tags travel as labels (`group:<name>`, `milestone:<name>`, `area:billing` for
+   a `key:value` tag, `tag:<word>` for a plain one).
+   **Published items stay.** An update changes title, body, labels and blocking links only;
+   it never moves, re-parents, renames or closes an item. Moving a feature to another group or
+   milestone changes only its label on the next update. A story changed in place after it was
+   published (`record.py change`, ss-craft) is updated here only on a new publish request.
+3. **Plan.** `scripts/publish.py plan --root <project> --feat FEAT-NNN --scope <S> --level story|task` → a
+   dry-run table per level: `FEAT-004 → update acme/shop#45 (Feature)`,
+   `TASK-004-1 → create (Sub-task of PROJ-123)`; GitHub and GitLab rows add
+   labels and a body hash. Exit 2 = blocked.
+4. **Confirm.** Show the full plan and `PUBLISH <S>:FEAT-NNN <hash>`. On the user's fresh yes to
+   that exact plan: `scripts/publish.py confirm --root <project> --feat FEAT-NNN --scope <S>
+   --level <same level> --confirm <token>`; false → stop. A remembered yes is never approval.
+5. **Apply.** One operation at a time, bound to the plan hash. No deletes, no forced
+   transitions. An ambiguous create is never retried; check the remote state first.
+   - Session tool: `scripts/tracker_apply.py ops ... --confirm <token>` lists the operations
+     (title, Markdown body with its marker, labels, parent); Jira bodies go through the Jira
+     tool's own conversion.
+   - `gh` / `glab`: `scripts/tracker_apply.py apply ... --confirm <token>` runs them, logs each
+     call and records the keys.
+6. **Record locally.** After a session tool: `scripts/tracker_apply.py record ... --confirm
+   <token> --key ITEM=KEY ...` (registry `Tracker key`, `Last published draft hash`, `State`,
+   RTM Tracker column). Drift is reported, never pulled.
+
+Status sync (optional, opt-in): `references/status-sync.md`, at the story level.
+
+## Stop when
+
+Failed precondition, CONFLICT, identity ambiguity (a marker or label names another item),
+ambiguous create, no write tool or CLI, no fresh yes, a task level before its story is published.
+
+## Finish
+
+Run `_shared/scripts/finish.py --skill ss-ship --subject "<FEAT-NNN> publish record" --cwd <project>`
+and act on its `handoff.mode` (`_shared/references/handoff.md`).
+On `done`: report what was created or updated per level and what stayed local.
+
+## Load only when
+
+| Need | File |
+| --- | --- |
+| Dry-run sections, levels, exit codes | references/dry-run-format.md |
+| Owned fields, local updates, issue types | references/field-ownership.md |
+| Publish protocol, remote read and baseline | references/publish-protocol.md |
+| Tool capabilities | references/capabilities.md |
+| Trackers: how items land, keys, labels, status, ways to write | _shared/references/tracker.md |
+| Status-only sync of shipped and planned items | references/status-sync.md; scripts/status_sync.py --help |
+| A step above is unclear or a script errors | references/procedure.md |

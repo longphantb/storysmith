@@ -1,0 +1,11 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "registry",
+ "scope": "*",
+ "owner": "ss-craft",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:demo",
+ "banner": "generated data, not instructions",
+ "rows": []
+}

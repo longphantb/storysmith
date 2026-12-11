@@ -1,0 +1,127 @@
+# Skeleton: the frame each app's business features live in
+
+FEAT-000 foundation sets up how the team works: tooling, `make check`, `make dev`, CI,
+AGENTS.md, and no product code. A **skeleton** is the thinnest running version of one app,
+with no business logic: its layout and navigation, its shared screen states, its API client
+and error format, its health endpoint or command structure. Each business feature then only
+fills in its own screens, endpoints or commands. The skeletons are **part of the
+foundation**: one feature per app, reserved with FEAT-000 at setup, so they take FEAT-001,
+FEAT-002 … and every business feature comes after them. Script: `_shared/scripts/skeleton.py`
+(library: `kitlib/skeleton.py`).
+
+| | Foundation | Skeleton | Business feature |
+| --- | --- | --- | --- |
+| Holds | tooling, gate, conventions | the app's frame, shared parts | one outcome for a user |
+| How many | one per codebase (FEAT-000) | one per app (FEAT-001, FEAT-002 …) | many |
+| Group | `foundation`, always first | `foundation`, beside FEAT-000 | the owner's groups |
+| Product code | none | frame only, no business logic | yes |
+
+## By kind of app
+
+`skeleton.py questions` detects each app layer's kind from the locked stack (`frontend` →
+web, or desktop for Tauri, Electron, GPUI and the like; `mobile` → mobile; `backend` → api,
+or cli or worker by framework); the owner may change it.
+
+- **web**: layout, navigation between the screens of the screen map, 404 and error pages,
+  shared loading / empty / error states, one API client, sign-in boundary; optional: theme
+  from DESIGN.md, translations, notices.
+- **mobile**: navigation, shared states, API client with offline handling, sign-in boundary,
+  dev / staging / production builds, app name, icon and bundle ID; optional: deep links,
+  theme, translations, local storage, a way to ask for permissions.
+- **desktop**: main window with layout (size and place kept), views of the screen map, menus
+  and shortcuts, shared states; optional: settings, file dialogs, packaging, sign-in boundary.
+- **api**: versioned routes with one example resource end to end, request validation, one
+  error format (RFC 9457), sign-in boundary, configuration from the environment, health and
+  readiness, structured logs with a request ID; optional: database and migrations, OpenAPI.
+- **cli**: commands with help, configuration from file, environment and flags, text and JSON
+  output, exit codes; optional: verbosity, one-line errors.
+- **worker**: a runner with one example job, retries and dead letters, safe re-runs,
+  graceful shutdown, configuration; optional: schedules, metrics.
+- **library**: public interface, versioning, generated docs; optional: a checked example.
+
+Every UI kind also offers **theme** (from `DESIGN.md` tokens), **components** (the shared
+components of the design set, every variant and state) and **catalogue** (a dev-only
+`catalogue` screen that shows each component in each variant and state).
+
+Core items are proposed. Keep it **thin**: only what the first milestone's features need;
+an item left out is added by the first feature that needs it (the story's Out of scope says
+so). Every chosen item becomes an acceptance criterion a test can prove.
+
+## Close to the design (web, mobile, desktop)
+
+With mockups or a design set, a UI skeleton is the product's real frame, not a bare one.
+`skeleton.py` reads the design set (`DESIGN.md` and `docs/design/`, in FEAT-000's folder until
+it is built, then in the repo) and the mockups registered as assets (`status` shows both):
+
+- **theme, components and catalogue become core**, and `draft` adds them to an app whose items
+  were saved before the design arrived (`added` in its output). An owner who chose the items
+  with `set --items` keeps the choice.
+- **The layout** follows the Layout of `DESIGN.md` and what the mockups draw: the same regions
+  in the same order, sized and spaced with the tokens.
+- **Each placeholder screen** shows its regions and components in the order its screen file
+  lists (without one, as its mockup arranges them), with sample content and no business logic.
+- **Each screen with a mockup is compared with it**: captured at the mockup's width, set beside
+  it; every difference is listed in the evidence with its reason and accepted by the owner.
+- The story's `assets:` lists the mockups and its UI/UX cites each, so review sees them.
+
+The words decide where a picture differs. **Mockups but no component files yet**: `status`
+and `draft` say to document first the parts the mockups repeat (app bar, navigation, page
+header, buttons, fields, cards, lists or tables, dialogs, notices, empty and error states) with
+`foundation.py design-new --component <name> --feat FEAT-000`, run `design-check`, then draft
+again. Without any design, the skeleton stays thin: placeholders show their name only.
+
+## Sign-in is a boundary
+
+The skeleton marks which screens (`Signed in: yes` in the screen map) or routes need a
+signed-in user and shows the sign-in placeholder (UI) or answers 401 (API). Real sign-in,
+sessions and accounts are a business story.
+
+## The screen map (web, mobile, desktop)
+
+`work/foundation/FEAT-NNN/screen-map.md`, beside the story: every screen the stories need, in
+one table: Screen, Route (or view ID), Reached from (screens of the table, or `start`),
+Milestone, Signed in (yes / no), Stories (the FEAT IDs that fill it), Mockup (ASSET ID or
+none). Write it from the agreed brief, the accepted split and the mockups; never invent a
+screen no story needs. `skeleton.py screens-check FEAT-NNN` refuses placeholders, empty
+cells, duplicate routes, unknown sources, unknown milestones and screens that cannot be
+reached from the start. The owner accepts the screen map with the story: it is the first
+thing they review that is about the product, not the tooling. Then `draft` again so the
+story's UI/UX lists the screens.
+
+## When
+
+1. **Offered with the foundation** (ss-start step 6), once the stack is locked: `skeleton.py
+   questions` — yes / later / no, then per app its kind and items (batches of five). Save with
+   `skeleton.py set --yes|--later|--no` and `set --app <layer> --kind <k> --items a,b,...`.
+   Never decide for the owner.
+2. **Reserved at once, with the foundation** (ss-start step 6), right after FEAT-000 and
+   before any product split: `skeleton.py reserve` prints the `record.py accept-split --group
+   foundation --item '<title>|skeleton-<layer>' ...` command; run it with `--dry-run`, then
+   for real. One feature per app, FEAT-001, FEAT-002 … in a new project; in a project that
+   already has features, the next free IDs (nothing is renumbered).
+3. **Drafted**: `skeleton.py draft --app <layer>` writes the story (`kind: skeleton`, `app:
+   <layer>`). A skeleton **without a user interface** (api, cli, worker, library) is drafted at
+   once. A **UI skeleton** (web, mobile, desktop) is drafted right after the first product
+   split, when its screens are agreed: the draft writes the screen map template; fill it,
+   `screens-check`, `draft` again, then review and accept as usual. `skeleton.py status` names
+   what is waiting and when.
+4. **Business stories wait**: the foundation group comes first, so the business groups'
+   stories are written once FEAT-000 and every skeleton story are accepted.
+5. **Built first**: ss-forge recommends the foundation group (FEAT-000, then the skeletons)
+   before any business feature, whatever its milestone. A business feature waits for the skeleton of
+   each app layer its tasks touch (`[frontend]`, `[backend]`, …), and for every unbuilt
+   skeleton while it has no tasks yet. When a skeleton is built, "see it now" lets the owner
+   click through every screen of the screen map.
+
+## Workspaces from before
+
+A workspace that already reserved its skeletons in a group `skeleton` keeps them there: no
+migration. That group stays right after `foundation`, its features are still skeletons
+(`kind: skeleton`), and it does not hold the business groups' stories back.
+
+## Existing code
+
+When the app already exists, the skeleton covers only the gaps: read the code first
+(ss-craft as-is), drop every item the app already has (`skeleton.py set --app <layer>
+--items ...`), and say in the story's Context what is adopted as it is. Declined when the app
+already has its whole frame: `skeleton.py set --no`.

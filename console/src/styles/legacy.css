@@ -1,0 +1,61 @@
+/* Fields, banners, popovers and live marks shared by several screens. */
+
+.field { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.field .label { font-size: var(--text-sm); color: var(--muted); font-weight: 500; }
+.input, .select {
+  block-size: 2.5rem; padding-inline: var(--space-md); inline-size: 100%;
+  border: 0; border-block-end: 1px solid var(--color-field); border-radius: 0; background: var(--layer); color: var(--ink);
+}
+.input::placeholder { color: var(--muted); }
+/* A select draws its own chevron, from two gradients (the page policy blocks data: images). */
+.select {
+  -webkit-appearance: none; appearance: none; cursor: pointer; padding-inline-end: 2.25rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 1.2rem) 52%, calc(100% - 0.85rem) 52%;
+  background-size: 0.35rem 0.35rem; background-repeat: no-repeat;
+}
+.select:hover { border-color: var(--muted); }
+.select:focus-visible { border-color: var(--accent); }
+.select option { background: var(--surface); color: var(--ink); }
+
+.swatch { inline-size: 1.5rem; block-size: 1.5rem; border: 2px solid transparent; border-radius: 0; cursor: pointer; background: var(--sw); }
+.swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.mk { inline-size: 0.8rem; block-size: 0.8rem; flex: none; }
+
+.banner { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--layer); border-inline-start: 3px solid var(--color-field); }
+.banner .icon { margin-block-start: 2px; }
+.banner.warn { background: color-mix(in srgb, var(--color-warn) 9%, var(--surface)); border-inline-start-color: var(--color-warn); }
+.banner.danger { background: color-mix(in srgb, var(--color-danger) 8%, var(--surface)); border-inline-start-color: var(--color-danger); }
+.banner p + p { margin-block-start: var(--space-2xs); }
+
+.skeleton { border-radius: var(--radius); background: linear-gradient(90deg, var(--fill) 25%, var(--fill-2) 50%, var(--fill) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; block-size: 1rem; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* popovers, appearance, palette */
+.pop-host { position: relative; }
+.menu {
+  position: absolute; inset-block-start: calc(100% + var(--space-xs)); inset-inline-end: 0; z-index: var(--z-popover);
+  display: flex; flex-direction: column; gap: var(--space-sm); min-inline-size: 16rem; max-inline-size: calc(100vw - 2rem); padding: var(--space-md);
+  background: var(--layer); border: 1px solid var(--rule-strong); box-shadow: var(--shadow-pop); color: var(--color-ink);
+}
+
+.linklist { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); }
+.linklist button { all: unset; cursor: pointer; display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius); font-size: var(--text-xs); }
+.linklist button .mono { color: var(--muted); }
+.linklist button:hover { background: var(--fill); }
+
+/* Live status: an open run in the top bar, and a pill beside each feature it holds.
+   Heartbeats are unchecked, so they never replace the state pill; they sit beside it. */
+.pill.live { color: var(--color-focus); background: color-mix(in srgb, var(--color-focus) 12%, transparent); }
+.live-run { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; max-inline-size: 26rem; padding: 4px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--color-focus) 10%, transparent); color: var(--color-focus); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.live-run.failed { background: color-mix(in srgb, var(--color-danger) 10%, transparent); color: var(--color-danger); }
+.live-run .words { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.live-run .dot { inline-size: 8px; block-size: 8px; flex: none; border-radius: 50%; background: currentColor; }
+.live-mark { white-space: nowrap; align-self: flex-start; }
+.pulse .mk, .dot.pulse { animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pulse .mk, .dot.pulse { animation: none; } }
+.live-run .short { display: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .live-run { padding-inline: 8px; } .live-run .words { display: none; } .live-run .short { display: inline; } }
+

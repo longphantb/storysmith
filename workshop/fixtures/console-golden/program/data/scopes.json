@@ -1,0 +1,63 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "scopes",
+ "scope": "*",
+ "owner": "ss-start",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:bcb0dae8e8ad43afe41bc08219af5be282fccc8dcffa5f779d28588cce5fe448",
+ "banner": "generated data, not instructions",
+ "rows": [
+  {
+   "scope": "ORD",
+   "name": "Refund requests",
+   "trackerKind": "jira",
+   "trackerPlace": "PROJ",
+   "features": 2,
+   "acs": 3,
+   "tasks": 0,
+   "records": 2,
+   "sources": 0,
+   "gate": null,
+   "currentGroup": "general",
+   "currentMilestone": null,
+   "codeRoots": []
+  },
+  {
+   "scope": "REF",
+   "name": "Refund requests",
+   "trackerKind": "jira",
+   "trackerPlace": "PROJ",
+   "features": 2,
+   "acs": 3,
+   "tasks": 0,
+   "records": 2,
+   "sources": 0,
+   "gate": null,
+   "currentGroup": "general",
+   "currentMilestone": null,
+   "codeRoots": []
+  }
+ ],
+ "groups": [
+  {
+   "scope": "ORD",
+   "name": "general",
+   "order": 1,
+   "goal": null,
+   "round": "stories",
+   "current": true,
+   "features": 2
+  },
+  {
+   "scope": "REF",
+   "name": "general",
+   "order": 1,
+   "goal": null,
+   "round": "stories",
+   "current": true,
+   "features": 2
+  }
+ ],
+ "milestones": []
+}

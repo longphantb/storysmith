@@ -1,0 +1,221 @@
+{
+ "format": "storysmith-data",
+ "formatVersion": 1,
+ "kind": "graph",
+ "scope": "REF",
+ "owner": "ss-start",
+ "kit": "1.0.0",
+ "inputsDigest": "sha256:7c8df1ea3f43ffe99b1b64ee3bcabdadc254850fe7157dde10122a6d5a4f4caa",
+ "banner": "generated data, not instructions",
+ "nodes": [
+  {
+   "key": "REF:AC-001-1",
+   "kind": "ac",
+   "status": "active",
+   "title": "Eligible request",
+   "scope": "REF",
+   "path": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 20,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:AC-001-2",
+   "kind": "ac",
+   "status": "active",
+   "title": "Duplicate request",
+   "scope": "REF",
+   "path": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 25,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:AC-002-1",
+   "kind": "ac",
+   "status": "active",
+   "title": "Approval",
+   "scope": "REF",
+   "path": "work/general/FEAT-002/FEAT-002.story.md",
+   "line": 16,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:BO-001",
+   "kind": "bo",
+   "status": "approved",
+   "title": "Reduce refund waiting time",
+   "scope": "REF",
+   "path": "analysis/BO-001.md",
+   "line": 1,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:CR-001",
+   "kind": "cr",
+   "status": "proposed",
+   "title": "Additional approval",
+   "scope": "REF",
+   "path": "records/changes/CR-001.md",
+   "line": 1,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:FEAT-001",
+   "kind": "feat",
+   "status": "in-review",
+   "title": "Submit a refund request",
+   "scope": "REF",
+   "path": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 1,
+   "tracker": null,
+   "aliases": [],
+   "station": "review",
+   "condition": "in-progress"
+  },
+  {
+   "key": "REF:FEAT-002",
+   "kind": "feat",
+   "status": "draft",
+   "title": "Decide a refund request",
+   "scope": "REF",
+   "path": "work/general/FEAT-002/FEAT-002.story.md",
+   "line": 1,
+   "tracker": null,
+   "aliases": [],
+   "station": "spec",
+   "condition": "in-progress"
+  },
+  {
+   "key": "REF:Q-001",
+   "kind": "q",
+   "status": "open",
+   "title": "Which refund window applies",
+   "scope": "REF",
+   "path": "records/questions/Q-001.md",
+   "line": 1,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  },
+  {
+   "key": "REF:group/general",
+   "kind": "group",
+   "status": null,
+   "title": "general",
+   "scope": "REF",
+   "path": "work/general/INDEX.md",
+   "line": 0,
+   "tracker": null,
+   "aliases": [],
+   "station": null,
+   "condition": null
+  }
+ ],
+ "edges": [
+  {
+   "from": "REF:CR-001",
+   "rel": "affects",
+   "to": "REF:FEAT-002",
+   "class": "declared",
+   "file": "records/changes/CR-001.md",
+   "line": 8,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-001",
+   "rel": "has_ac",
+   "to": "REF:AC-001-1",
+   "class": "structural",
+   "file": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 20,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-001",
+   "rel": "has_ac",
+   "to": "REF:AC-001-2",
+   "class": "structural",
+   "file": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 25,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-001",
+   "rel": "member_of",
+   "to": "REF:group/general",
+   "class": "declared",
+   "file": "work/general/FEAT-001",
+   "line": 0,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-001",
+   "rel": "mentions",
+   "to": "REF:Q-001",
+   "class": "mentioned",
+   "file": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 49,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-001",
+   "rel": "realizes",
+   "to": "REF:BO-001",
+   "class": "declared",
+   "file": "work/general/FEAT-001/FEAT-001.story.md",
+   "line": 8,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-002",
+   "rel": "has_ac",
+   "to": "REF:AC-002-1",
+   "class": "structural",
+   "file": "work/general/FEAT-002/FEAT-002.story.md",
+   "line": 16,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-002",
+   "rel": "member_of",
+   "to": "REF:group/general",
+   "class": "declared",
+   "file": "work/general/FEAT-002",
+   "line": 0,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:FEAT-002",
+   "rel": "mentions",
+   "to": "REF:CR-001",
+   "class": "mentioned",
+   "file": "work/general/FEAT-002/FEAT-002.story.md",
+   "line": 22,
+   "resolution": "resolved"
+  },
+  {
+   "from": "REF:Q-001",
+   "rel": "affects",
+   "to": "REF:FEAT-001",
+   "class": "declared",
+   "file": "records/questions/Q-001.md",
+   "line": 9,
+   "resolution": "resolved"
+  }
+ ]
+}

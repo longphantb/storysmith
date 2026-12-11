@@ -1,0 +1,251 @@
+"""Local lifecycle decisions must survive cache rebuilds without remote calls."""
+
+import importlib.util
+import json
+import subprocess
+from unittest.mock import patch
+
+from kitlib import (
+    frontmatter,
+    graph,
+    graph_query,
+    hashing,
+    lifecycle,
+    publish,
+    review,
+    task_validation,
+    workspace,
+)
+from tests.support import PLAN, put, task_block
+from tests.test_workflow import DRAFT, WorkflowTestCase
+
+
+class LifecycleTests(WorkflowTestCase):
+    def apply(self, action):
+        preview = lifecycle.transition(self.base, "REF:FEAT-001", action)
+        return lifecycle.transition(self.base, "REF:FEAT-001", action, confirm=preview["confirm"])
+
+    def approve(self, url="https://example.test/approval/1"):
+        text = self.draft.read_text()
+        evidence = review.Evidence(
+            "comment", "712020:aa11", url, review.marker_for(text, "REF:FEAT-001")
+        )
+        self.draft.write_text(review.promote(self.draft, "REF:FEAT-001", self.manifest, evidence))
+
+    def plan(self):
+        text = self.draft.read_text()
+        put(self.base / "work/general/FEAT-001/plans/FEAT-001.plan.md", PLAN)
+        tasks = "\n".join(task_block(n, done="observable criterion verified") for n in (1, 2))
+        put(
+            self.base / "work/general/FEAT-001/FEAT-001.tasks.md",
+            frontmatter.render(
+                {"feat": "FEAT-001", "status": "ready", "spec_hash": hashing.draft_hash(text)},
+                tasks,
+            ),
+        )
+
+    def test_deferral_survives_restart_and_rebuild(self):
+        self.approve()
+        self.plan()
+        self.assertTrue(task_validation.planning(self.base, "FEAT-001")["passing"])
+        self.apply("request-publish")
+        self.assertEqual(lifecycle.feature(self.base, "REF:FEAT-001")["station"], "publish")
+        self.apply("defer-publish")
+        graph.build(self.root, "REF")
+        row = graph_query.board(graph_query.Store(self.root, "REF"))[0]
+        self.assertEqual((row["station"], row["condition"]), ("plan", "complete"))
+        self.assertEqual(len(lifecycle.decisions(self.base, "REF:FEAT-001")), 2)
+
+    def test_rollback_invalidates_approval_without_faking_stale_hash(self):
+        self.approve()
+        self.plan()
+        digest = hashing.draft_hash(self.draft.read_text())
+        tasks = (self.base / "work/general/FEAT-001/FEAT-001.tasks.md").read_bytes()
+        self.apply("return-spec")
+        self.assertEqual(hashing.draft_hash(self.draft.read_text()), digest)
+        self.assertEqual(
+            (self.base / "work/general/FEAT-001/FEAT-001.tasks.md").read_bytes(), tasks
+        )
+        self.assertEqual(
+            lifecycle.approval_state(self.base, "FEAT-001", self.draft.read_text()), "invalidated"
+        )
+        with self.assertRaises(review.ApprovalError):
+            self.approve()
+        self.approve("https://example.test/approval/2")
+        self.assertEqual(
+            lifecycle.approval_state(self.base, "FEAT-001", self.draft.read_text()), "fresh"
+        )
+
+    def test_confirmation_is_bound_to_current_inputs(self):
+        preview = lifecycle.transition(self.base, "REF:FEAT-001", "return-spec")
+        self.draft.write_text(self.draft.read_text().replace("traceable", "auditable"))
+        with self.assertRaisesRegex(ValueError, "confirmation"):
+            lifecycle.transition(
+                self.base, "REF:FEAT-001", "return-spec", confirm=preview["confirm"]
+            )
+        self.assertEqual(lifecycle.decisions(self.base, "REF:FEAT-001"), [])
+
+    def test_shape_reopen_and_accept_survive_rebuild(self):
+        self.draft.write_text(frontmatter.update(DRAFT, {"status": "draft"}))
+        self.apply("reopen-shape")
+        graph.build(self.root, "REF")
+        self.assertEqual(
+            graph_query.board(graph_query.Store(self.root, "REF"))[0]["station"], "shape"
+        )
+        self.apply("accept-slice")
+        self.assertEqual(lifecycle.feature(self.base, "REF:FEAT-001")["station"], "spec")
+
+    def test_published_story_rewind_is_refused(self):
+        publish.record(publish.context(self.root, "FEAT-001", "REF"), "PROJ-14", DRAFT)
+        with self.assertRaisesRegex(ValueError, "amendment"):
+            lifecycle.transition(self.base, "REF:FEAT-001", "return-spec")
+
+    def test_pending_transaction_blocks_board(self):
+        (self.base / ".metadata/run/lifecycle-pending.json").write_text("{}")
+        self.assertEqual(lifecycle.feature(self.base, "REF:FEAT-001")["condition"], "unknown")
+
+    def test_forked_records_are_not_ordered_by_filename(self):
+        self.apply("return-spec")
+        path = next((self.base / "records" / "decisions").glob("DEC-001*.md"))
+        fm, body = frontmatter.split(path.read_text())
+        fm["id"] = "DEC-002"
+        (path.parent / "DEC-002.md").write_text(frontmatter.render(fm, body))
+        self.assertEqual(lifecycle.feature(self.base, "REF:FEAT-001")["condition"], "unknown")
+
+    def test_same_length_edits_invalidate_graph(self):
+        graph.build(self.root, "REF")
+        store = graph_query.Store(self.root, "REF")
+        self.assertEqual(store.freshness(), "fresh")
+        self.draft.write_text(self.draft.read_text().replace("traceable", "auditable"))
+        self.assertEqual(store.freshness(), "stale")
+        with self.assertRaises(graph_query.QueryError):
+            graph_query.board(store)
+
+    def test_reserved_registry_feature_is_visible(self):
+        from kitlib import rtm
+
+        rtm.registry_upsert(
+            self.base / ".metadata/id-registry.md", "REF:FEAT-002", {"Kind": "story"}, "ss-craft"
+        )
+        graph.build(self.root, "REF")
+        rows = graph_query.board(graph_query.Store(self.root, "REF"))
+        reserved = next(r for r in rows if r["id"] == "REF:FEAT-002")
+        self.assertEqual((reserved["station"], reserved["condition"]), ("spec", "not-started"))
+
+    def test_publication_needs_an_accepted_story_but_not_a_plan(self):
+        ctx = publish.context(self.root, "FEAT-001", "REF")
+        self.assertTrue(publish.preconditions(ctx))
+        with self.assertRaises(ValueError):
+            lifecycle.transition(self.base, "REF:FEAT-001", "request-publish")
+        self.approve()
+        self.assertEqual(publish.preconditions(ctx), [])
+        self.assertIn("request-publish", lifecycle.feature(self.base, "REF:FEAT-001")["available"])
+        self.apply("request-publish")
+        self.assertEqual(lifecycle.feature(self.base, "REF:FEAT-001")["station"], "publish")
+
+    def test_graph_schema_mismatch_blocks_resume(self):
+        graph.build(self.root, "REF")
+        path = self.base / ".metadata/generated/graph/manifest.json"
+        data = json.loads(path.read_text())
+        data["schema_version"] = 0
+        path.write_text(json.dumps(data))
+        self.assertEqual(graph_query.Store(self.root, "REF").freshness(), "incompatible")
+
+    def test_git_reuses_parent_and_requires_repo_for_embedded(self):
+        child = self.root / "docs"
+        workspace.init(child, "flat", "DOC", "Docs")
+        self.assertTrue((child / ".storysmith/project.yaml").is_file())
+        self.assertFalse((child / ".git").exists())
+        result = subprocess.run(
+            ["git", "-C", str(child), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.strip(), str(self.root.parent))
+        with (
+            patch("kitlib.workspace.shutil.which", return_value=None),
+            self.assertRaises(workspace.WorkspaceError),
+        ):
+            workspace.init(self.root / "missing", "flat", "NEW", "Missing")
+        self.assertFalse((self.root / "missing/.storysmith/project.yaml").exists())
+
+    def test_mixed_stations_and_explicit_resume_do_not_move_siblings(self):
+        from pathlib import Path
+
+        other = self.base / "work/general/FEAT-002/FEAT-002.story.md"
+
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_text(frontmatter.update(DRAFT, {"id": "FEAT-002", "status": "draft"}))
+        self.approve()
+        self.plan()
+        graph.build(self.root, "REF")
+        script = Path(__file__).resolve().parents[2] / "skills/ss-start/scripts/start.py"
+        spec = importlib.util.spec_from_file_location("board_start", script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        report = module.report(self.root)
+        self.assertEqual(report["scopes_state"][0]["next"][0], "choose item")
+        before = other.read_bytes()
+        report = module.report(self.root, "REF:FEAT-001")
+        self.assertEqual(report["scopes_state"][0]["next"][0], "ss-forge")
+        self.assertEqual(other.read_bytes(), before)
+        self.assertEqual(
+            module.report(self.root, "FEAT-002")["scopes_state"][0]["next"][0], "ss-craft"
+        )
+
+    def test_remote_uncertainty_refuses_local_rollback(self):
+        from kitlib import writelog
+
+        writelog.intent(
+            self.base / ".metadata/write-log.md", "abcd", 1, "ss-ship", "create", "REF:FEAT-001"
+        )
+        with self.assertRaisesRegex(ValueError, "recovery"):
+            lifecycle.transition(self.base, "REF:FEAT-001", "return-spec")
+
+    def test_worktree_git_file_is_reused(self):
+        worktree = self.root.parent / (self.root.name + "-worktree")
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.root),
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.test",
+                "commit",
+                "--allow-empty",
+                "-m",
+                "fixture",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(self.root), "worktree", "add", "--detach", str(worktree)],
+            check=True,
+            capture_output=True,
+        )
+        try:
+            self.assertTrue((worktree / ".git").is_file())
+            workspace.init(worktree, "flat", "WT", "Worktree")
+            self.assertFalse((worktree / ".storysmith/.git").exists())
+        finally:
+            subprocess.run(
+                ["git", "-C", str(self.root), "worktree", "remove", "--force", str(worktree)],
+                check=True,
+                capture_output=True,
+            )
+
+    def test_draft_questions_recommend_spec(self):
+        script = (
+            __import__("pathlib").Path(__file__).resolve().parents[2]
+            / "skills/_shared/scripts/status.py"
+        )
+        spec = importlib.util.spec_from_file_location("board_status", script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(
+            module.recommend("draft", "pass", "clean", "unknown", ["Q-001"], [])[0], "ss-craft"
+        )
