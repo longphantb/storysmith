@@ -1,11 +1,10 @@
 #!/bin/sh
 # Storysmith installer: every public skill, into the agents you choose.
 #
-#   export STORYSMITH_TOKEN=<GitLab token with read_repository>
-#   URL="https://plugit.dev.plugilo.com/api/v4/projects/skills%2Fstorysmith/repository/files/install.sh/raw?ref=main"
-#   curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh
-#   curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh -s -- --project
-#   curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh -s -- --agent cursor --agent claude-code -y
+#   URL="https://raw.githubusercontent.com/longphantb/storysmith/main/install.sh"
+#   curl -fsSL "$URL" | sh
+#   curl -fsSL "$URL" | sh -s -- --project
+#   curl -fsSL "$URL" | sh -s -- --agent cursor --agent claude-code -y
 #
 # No Node and no Python. Agent directories match `npx skills add`
 # (vercel-labs/skills agents.ts). Every public skill is installed; there is
@@ -14,9 +13,10 @@
 # sibling `commands/` folder, rewritten to load the skills by absolute path.
 set -eu
 
-HOST="${STORYSMITH_HOST:-plugit.dev.plugilo.com}"
-REPO="${STORYSMITH_REPO:-skills/storysmith}"
-TOKEN="${STORYSMITH_TOKEN:-${GITLAB_TOKEN:-}}"
+HOST="${STORYSMITH_HOST:-github.com}"
+API="${STORYSMITH_API:-https://api.github.com}"
+REPO="${STORYSMITH_REPO:-longphantb/storysmith}"
+TOKEN="${STORYSMITH_TOKEN:-${GITHUB_TOKEN:-}}"
 REF="${STORYSMITH_REF:-main}"
 SKILLS="ss-start ss-craft ss-forge ss-ship ss-view ss-proof"
 INNER=76
@@ -414,8 +414,8 @@ Usage: install.sh [options]
 Every public skill is installed: ${SKILLS}.
 The ss-* command wrappers in commands/ are installed beside them.
 
-Environment: STORYSMITH_TOKEN (GitLab token with read_repository; GITLAB_TOKEN also works),
-STORYSMITH_HOST, STORYSMITH_REPO, STORYSMITH_BRANCH, STORYSMITH_TAG, STORYSMITH_VERSION,
+Environment: STORYSMITH_TOKEN (GitHub token, only for a private fork; GITHUB_TOKEN also works),
+STORYSMITH_HOST, STORYSMITH_API, STORYSMITH_REPO, STORYSMITH_BRANCH, STORYSMITH_TAG, STORYSMITH_VERSION,
 STORYSMITH_REF, STORYSMITH_URL, STORYSMITH_ROOT, STORYSMITH_TARGET,
 STORYSMITH_INSTALL_YES, NO_COLOR.
 EOF
@@ -955,15 +955,15 @@ download() {
 	# download <url> <out>; a failed fetch is a status, not a message yet.
 	# The reason is kept in $TMP_DIR/last-error so a fallback attempt stays
 	# quiet and only the final failure speaks.
-	# A private GitLab project needs a token; it goes in a header, never the URL.
+	# A private repository needs a token; it goes in a header, never the URL.
 	if have curl; then
 		if [ -n "$TOKEN" ]; then
-			curl -fsSL --retry 2 --connect-timeout 20 -H "PRIVATE-TOKEN: $TOKEN" -o "$2" "$1" 2>"$TMP_DIR/last-error"
+			curl -fsSL --retry 2 --connect-timeout 20 -H "Authorization: Bearer $TOKEN" -o "$2" "$1" 2>"$TMP_DIR/last-error"
 		else
 			curl -fsSL --retry 2 --connect-timeout 20 -o "$2" "$1" 2>"$TMP_DIR/last-error"
 		fi
 	elif [ -n "$TOKEN" ]; then
-		wget -q --header="PRIVATE-TOKEN: $TOKEN" -O "$2" "$1" 2>"$TMP_DIR/last-error"
+		wget -q --header="Authorization: Bearer $TOKEN" -O "$2" "$1" 2>"$TMP_DIR/last-error"
 	else
 		wget -q -O "$2" "$1" 2>"$TMP_DIR/last-error"
 	fi
@@ -980,22 +980,21 @@ fetch_archive() {
 		_url="$STORYSMITH_URL"
 		download "$_url" "$_archive" || die "download failed" "$_url"
 	else
-		# GitLab's archive API resolves a branch or a tag by name. A tag is
+		# GitHub's tarball API resolves a branch or a tag by name. A tag is
 		# asked for by its full ref first, so `--tag 0.9.0` cannot land on a
 		# stale branch of the same name.
-		_project="$(printf '%s' "$REPO" | sed 's#/#%2F#g')"
-		_api="https://$HOST/api/v4/projects/$_project/repository/archive.tar.gz?sha="
+		_api="$API/repos/$REPO/tarball/"
 		_url="${_api}refs/$REF_KIND/$REF"
 		if ! download "$_url" "$_archive"; then
 			_fallback="${_api}$REF"
 			if download "$_fallback" "$_archive"; then
 				_url="$_fallback"
 			elif [ -z "$TOKEN" ]; then
-				die "download failed" "$HOST/$REPO is private: set STORYSMITH_TOKEN to a GitLab token with read_repository." "Create one at https://$HOST/-/user_settings/personal_access_tokens"
+				die "download failed" "Could not read $HOST/$REPO. Check the network, or for a private fork set STORYSMITH_TOKEN to a GitHub token with read access." "Create one at https://$HOST/settings/tokens"
 			elif [ "$REF_KIND" = tags ]; then
-				die "no tag $REF" "There is no tag $REF on $REPO, or the token cannot read it." "List the tags at https://$HOST/$REPO/-/tags"
+				die "no tag $REF" "There is no tag $REF on $REPO, or the token cannot read it." "List the tags at https://$HOST/$REPO/tags"
 			else
-				die "no branch or tag $REF" "There is no branch or tag $REF on $REPO, or the token cannot read it." "List the branches at https://$HOST/$REPO/-/branches"
+				die "no branch or tag $REF" "There is no branch or tag $REF on $REPO, or the token cannot read it." "List the branches at https://$HOST/$REPO/branches"
 			fi
 		fi
 	fi

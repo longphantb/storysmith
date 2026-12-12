@@ -1,13 +1,12 @@
 # Storysmith installer for Windows: every public skill, into the agents you choose.
 #
-#   $env:STORYSMITH_TOKEN = '<GitLab token with read_repository>'
-#   $u = 'https://plugit.dev.plugilo.com/api/v4/projects/skills%2Fstorysmith/repository/files/install.ps1/raw?ref=main'
-#   irm -Headers @{ 'PRIVATE-TOKEN' = $env:STORYSMITH_TOKEN } $u | iex
+#   $u = 'https://raw.githubusercontent.com/longphantb/storysmith/main/install.ps1'
+#   irm $u | iex
 #
 # With arguments (PowerShell cannot pass them through a pipe):
 #
-#   & ([scriptblock]::Create((irm -Headers @{ 'PRIVATE-TOKEN' = $env:STORYSMITH_TOKEN } $u))) -Project
-#   & ([scriptblock]::Create((irm -Headers @{ 'PRIVATE-TOKEN' = $env:STORYSMITH_TOKEN } $u))) -Agent cursor,claude-code -Yes
+#   & ([scriptblock]::Create((irm $u))) -Project
+#   & ([scriptblock]::Create((irm $u))) -Agent cursor,claude-code -Yes
 #
 # No Node and no Python. Agent directories match `npx skills add`
 # (vercel-labs/skills agents.ts). Every public skill is installed; there is
@@ -31,12 +30,13 @@ Set-StrictMode -Version 1.0
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$GitHost = if ($env:STORYSMITH_HOST) { $env:STORYSMITH_HOST } else { 'plugit.dev.plugilo.com' }
-$Repo = if ($env:STORYSMITH_REPO) { $env:STORYSMITH_REPO } else { 'skills/storysmith' }
-$Token = if ($env:STORYSMITH_TOKEN) { $env:STORYSMITH_TOKEN } else { $env:GITLAB_TOKEN }
-# A private GitLab project needs a token; it goes in a header, never the URL.
+$GitHost = if ($env:STORYSMITH_HOST) { $env:STORYSMITH_HOST } else { 'github.com' }
+$ApiBase = if ($env:STORYSMITH_API) { $env:STORYSMITH_API } else { 'https://api.github.com' }
+$Repo = if ($env:STORYSMITH_REPO) { $env:STORYSMITH_REPO } else { 'longphantb/storysmith' }
+$Token = if ($env:STORYSMITH_TOKEN) { $env:STORYSMITH_TOKEN } else { $env:GITHUB_TOKEN }
+# A private repository needs a token; it goes in a header, never the URL.
 $script:Headers = @{}
-if ($Token) { $script:Headers['PRIVATE-TOKEN'] = $Token }
+if ($Token) { $script:Headers['Authorization'] = "Bearer $Token" }
 $Ref = if ($env:STORYSMITH_REF) { $env:STORYSMITH_REF } else { 'main' }
 $SourceSet = $false
 $SourceName = ''
@@ -311,8 +311,8 @@ Usage: install.ps1 [options]
 Every public skill is installed: $($Skills -join ' ').
 The ss-* command wrappers in commands/ are installed beside them.
 
-Environment: STORYSMITH_TOKEN (GitLab token with read_repository; GITLAB_TOKEN also works),
-STORYSMITH_HOST, STORYSMITH_REPO, STORYSMITH_BRANCH, STORYSMITH_TAG, STORYSMITH_VERSION,
+Environment: STORYSMITH_TOKEN (GitHub token, only for a private fork; GITHUB_TOKEN also works),
+STORYSMITH_HOST, STORYSMITH_API, STORYSMITH_REPO, STORYSMITH_BRANCH, STORYSMITH_TAG, STORYSMITH_VERSION,
 STORYSMITH_REF, STORYSMITH_URL, STORYSMITH_ROOT, STORYSMITH_TARGET,
 STORYSMITH_INSTALL_YES, NO_COLOR.
 "@ | Write-Host
@@ -647,10 +647,10 @@ function Save-Archive {
 			Fail 'download failed' @($url)
 		}
 	} else {
-		# GitLab's archive API resolves a branch or a tag by name. A tag is
+		# GitHub's tarball API resolves a branch or a tag by name. A tag is
 		# asked for by its full ref first, so -Tag 0.9.0 cannot land on a stale
 		# branch of the same name.
-		$api = "https://$GitHost/api/v4/projects/$([uri]::EscapeDataString($Repo))/repository/archive.tar.gz?sha="
+		$api = "$ApiBase/repos/$Repo/tarball/"
 		$url = "${api}refs/$RefKind/$Ref"
 		try {
 			Invoke-WebRequest -UseBasicParsing -Headers $script:Headers -Uri $url -OutFile $bundle -TimeoutSec 60
@@ -663,12 +663,12 @@ function Save-Archive {
 			} catch { }
 			if (-not $saved) {
 				if (-not $Token) {
-					Fail 'download failed' @("$GitHost/$Repo is private: set STORYSMITH_TOKEN to a GitLab token with read_repository.", "Create one at https://$GitHost/-/user_settings/personal_access_tokens")
+					Fail 'download failed' @("Could not read $GitHost/$Repo. Check the network, or for a private fork set STORYSMITH_TOKEN to a GitHub token with read access.", "Create one at https://$GitHost/settings/tokens")
 				}
 				if ($RefKind -eq 'tags') {
-					Fail "no tag $Ref" @("There is no tag $Ref on $Repo, or the token cannot read it.", "List the tags at https://$GitHost/$Repo/-/tags")
+					Fail "no tag $Ref" @("There is no tag $Ref on $Repo, or the token cannot read it.", "List the tags at https://$GitHost/$Repo/tags")
 				}
-				Fail "no branch or tag $Ref" @("There is no branch or tag $Ref on $Repo, or the token cannot read it.", "List the branches at https://$GitHost/$Repo/-/branches")
+				Fail "no branch or tag $Ref" @("There is no branch or tag $Ref on $Repo, or the token cannot read it.", "List the branches at https://$GitHost/$Repo/branches")
 			}
 		}
 	}

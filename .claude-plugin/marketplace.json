@@ -10,7 +10,7 @@
       "name": "storysmith",
       "source": {
         "source": "url",
-        "url": "https://plugit.dev.plugilo.com/skills/storysmith.git"
+        "url": "https://github.com/longphantb/storysmith.git"
       },
       "version": "1.0.0",
       "description": "Portable agent skills with two roles over one pipeline: a BA who turns an idea, a source or an existing system into accepted stories, criteria, diagrams and tasks, and a Dev who turns each accepted story into a very detailed, ready-to-apply implementation plan with one prompt per task and real task status; optional publishing to Jira, GitHub or GitLab and a local console to see and decide.",

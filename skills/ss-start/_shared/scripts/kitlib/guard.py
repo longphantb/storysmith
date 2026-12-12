@@ -16,7 +16,7 @@ from kitlib import schema
 MANIFEST = "MANIFEST.json"
 REINSTALL = (
     "reinstall every ss-* skill together: "
-    "npx skills add https://plugit.dev.plugilo.com/skills/storysmith.git "
+    "npx skills add https://github.com/longphantb/storysmith.git "
     "(or rerun install.sh / install.ps1)"
 )
 

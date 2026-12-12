@@ -6,7 +6,7 @@
   <code>IDEA</code> → <code>DISCOVER</code> → <code>SHAPE</code> → <code>SPEC</code> → <code>REVIEW</code> → <code>PLAN</code> → <code>PROMPTS</code>
 </p>
 <p align="center">
-  Python 3.10+ · standard library only · six agent skills · Property License
+  Python 3.10+ · standard library only · six agent skills · MIT License
 </p>
 
 ---
@@ -38,20 +38,17 @@ review it and commit it.
 
 ## Quick start
 
-If the GitLab project is **public**, install without a token:
+Install without a token:
 
 ```sh
 # macOS and Linux
-curl -fsSL "https://plugit.dev.plugilo.com/skills/storysmith/-/raw/main/install.sh" | sh
+curl -fsSL "https://raw.githubusercontent.com/longphantb/storysmith/main/install.sh" | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm 'https://plugit.dev.plugilo.com/skills/storysmith/-/raw/main/install.ps1' | iex
+irm 'https://raw.githubusercontent.com/longphantb/storysmith/main/install.ps1' | iex
 ```
-
-If the project is **private**, use the [token-based installation](#private-project-with-a-token)
-below instead.
 
 Then open your repository and talk to your coding agent in plain words:
 
@@ -174,12 +171,12 @@ All installers put the same six skills, plus the `ss-*` slash commands, into the
 pick. Rerun any of them to upgrade; an upgrade is staged with automatic rollback and never
 touches your spec work. Choose the instructions matching the project's visibility.
 
-### Public project: without a token
+### Install
 
-No credentials are needed when both the project and its repository are publicly accessible.
+No credentials are needed.
 
 ```sh
-URL="https://plugit.dev.plugilo.com/skills/storysmith/-/raw/main/install.sh"
+URL="https://raw.githubusercontent.com/longphantb/storysmith/main/install.sh"
 curl -fsSL "$URL" | sh                                      # every project
 curl -fsSL "$URL" | sh -s -- --project                       # this project only
 curl -fsSL "$URL" | sh -s -- --agent claude-code -y          # named agents, no questions
@@ -187,67 +184,42 @@ curl -fsSL "$URL" | sh -s -- --version 1.0.0                 # a pinned release
 ```
 
 ```powershell
-$u = 'https://plugit.dev.plugilo.com/skills/storysmith/-/raw/main/install.ps1'
+$u = 'https://raw.githubusercontent.com/longphantb/storysmith/main/install.ps1'
 irm $u | iex
 & ([scriptblock]::Create((irm $u))) -Project
 & ([scriptblock]::Create((irm $u))) -Agent claude-code -Yes
 & ([scriptblock]::Create((irm $u))) -Version 1.0.0 -Yes
 ```
 
-### Private project: with a token
+### Private fork: with a token
 
-Create a personal access token with `read_repository` at
-`https://plugit.dev.plugilo.com/-/user_settings/personal_access_tokens`.
-Export it before running the installer so both the script download and its archive download can
-authenticate. Do not put the token in a URL or commit it to your repository.
+If you host a private fork, create a GitHub personal access token with read access to it and
+export it before running the installer, so the archive download can authenticate. Set
+`STORYSMITH_REPO=<owner>/<repo>` to point at the fork. Do not put the token in a URL or commit it.
 
 ```sh
-# macOS and Linux: read the token without including it in shell history.
-printf 'GitLab token: '
+printf 'GitHub token: '
 read -r STORYSMITH_TOKEN
 export STORYSMITH_TOKEN
-```
-
-```powershell
-# Windows (PowerShell): prompt instead of putting the token in command history.
-$env:STORYSMITH_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'GitLab token' -AsSecureString)).Password
-```
-
-Then install using the GitLab API and a token header:
-
-```sh
-URL="https://plugit.dev.plugilo.com/api/v4/projects/skills%2Fstorysmith/repository/files/install.sh/raw?ref=main"
-curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh                                  # every project
-curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh -s -- --project                   # this project only
-curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh -s -- --agent claude-code -y      # named agents, no questions
-curl -fsSL -H "PRIVATE-TOKEN: $STORYSMITH_TOKEN" "$URL" | sh -s -- --version 1.0.0             # a pinned release
-```
-
-```powershell
-$u = 'https://plugit.dev.plugilo.com/api/v4/projects/skills%2Fstorysmith/repository/files/install.ps1/raw?ref=main'
-$h = @{ 'PRIVATE-TOKEN' = $env:STORYSMITH_TOKEN }
-& ([scriptblock]::Create((irm -Headers $h $u))) -Project
-& ([scriptblock]::Create((irm -Headers $h $u))) -Agent claude-code -Yes
-& ([scriptblock]::Create((irm -Headers $h $u))) -Version 1.0.0 -Yes
+curl -fsSL -H "Authorization: Bearer $STORYSMITH_TOKEN" "https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh" | STORYSMITH_REPO=<owner>/<repo> sh
 ```
 
 ### Skills CLI or plugin
 
-These work without credentials for a public repository. For a private repository, configure
-Git credentials for `plugit.dev.plugilo.com` first; these commands use Git authentication,
-not the installer's `STORYSMITH_TOKEN` variable.
+These work without credentials. For a private fork, configure Git credentials for GitHub
+first; these commands use Git authentication, not the installer's `STORYSMITH_TOKEN` variable.
 
 ```sh
-npx skills add https://plugit.dev.plugilo.com/skills/storysmith.git -g   # Skills CLI, needs Node
+npx skills add https://github.com/longphantb/storysmith.git -g   # Skills CLI, needs Node
 ```
 
 ```text
-/plugin marketplace add https://plugit.dev.plugilo.com/skills/storysmith.git
+/plugin marketplace add https://github.com/longphantb/storysmith.git
 /plugin install storysmith@storysmith
 ```
 
-The installers read these environment variables: `STORYSMITH_TOKEN` (or `GITLAB_TOKEN`),
-`STORYSMITH_HOST`, `STORYSMITH_REPO`, `STORYSMITH_BRANCH`, `STORYSMITH_TAG`,
+The installers read these environment variables: `STORYSMITH_TOKEN` (or `GITHUB_TOKEN`),
+`STORYSMITH_HOST`, `STORYSMITH_API`, `STORYSMITH_REPO`, `STORYSMITH_BRANCH`, `STORYSMITH_TAG`,
 `STORYSMITH_VERSION`, `STORYSMITH_URL` (an archive to install from, for offline mirrors) and
 `STORYSMITH_ROOT` (a local checkout). The token is only ever sent as a header.
 
@@ -305,6 +277,5 @@ make package          # build a zip per skill into dist/
 
 ---
 
-Copyright © 2026 plugilo Inc. All rights reserved. Storysmith is proprietary software; use requires
-written permission or a separate license from plugilo Inc, even when the repository is public.
-See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright © 2026 plugilo Inc. Released under the [MIT License](LICENSE). See [NOTICE](NOTICE) for
+third-party components.

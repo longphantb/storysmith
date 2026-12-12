@@ -886,7 +886,7 @@ def _check_manifests(root: Path, report: Report) -> None:
         report.add(marketplace_path, 1, "V084", "marketplace source must be a url object")
     else:
         url = source_value.get("url")
-        if url != "https://plugit.dev.plugilo.com/skills/storysmith.git":
+        if url != "https://github.com/longphantb/storysmith.git":
             report.add(marketplace_path, 1, "V085", "marketplace source URL is not the HTTPS repo")
     if entry.get("version") != expected_version:
         report.add(marketplace_path, 1, "V086", "marketplace plugin version must match pyproject")

@@ -17,5 +17,5 @@ The ss-view console bundles IBM Plex Sans and IBM Plex Mono (c) IBM Corp., under
 SIL Open Font License 1.1. The console's visual system ("ledger", see DESIGN.md) is
 Storysmith's own; it follows general principles of IBM's open Carbon design system and
 copies none of its code, icons or assets.
-See docs/sources.md for references. Storysmith is proprietary to plugilo Inc; see LICENSE.
+See docs/sources.md for references. Storysmith is released under the MIT License; see LICENSE.
 Third-party components retain their respective licenses.

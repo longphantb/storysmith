@@ -72,7 +72,7 @@
   "scripts/kitlib/graph.py": "2465a10a113f",
   "scripts/kitlib/graph_query.py": "5968a9f26e20",
   "scripts/kitlib/groups.py": "3528173806b9",
-  "scripts/kitlib/guard.py": "a35a0a103a8d",
+  "scripts/kitlib/guard.py": "76760fcbf676",
   "scripts/kitlib/handoff.py": "b0d141d7f483",
   "scripts/kitlib/hashing.py": "dfe42fc013e3",
   "scripts/kitlib/history.py": "dc5d6bbc55a3",
